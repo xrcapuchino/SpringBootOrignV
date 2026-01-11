@@ -3,12 +3,14 @@ package org.example.demo.controler;
 import lombok.AllArgsConstructor;
 import org.example.demo.dto.AgendaDto;
 import org.example.demo.model.Agenda;
+import org.example.demo.model.Servicio;
 import org.example.demo.model.Usuario;
 import org.example.demo.service.AgendaService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,63 +21,67 @@ public class AgendaControler {
 
     private final AgendaService service;
 
-    @RequestMapping("/agenda")
-    public ResponseEntity<List<AgendaDto>> lista() {
+    @GetMapping("/agenda/servicio/{idServicio}")
+    public ResponseEntity<List<AgendaDto>> getByServicio(@PathVariable Integer idServicio) {
         List<Agenda> list = service.getAll();
-        if (list == null || list.isEmpty()) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(
-                list.stream().map(a -> AgendaDto.builder()
-                        .idAgenda(a.getIdAgenda())
-                        .fechaserv(a.getFechaserv()!=null? a.getFechaserv().toString():null)
-                        .pago(a.getPago())
-                        .usuarioId(a.getUsuario()!=null? a.getUsuario().getIdUsuario():null)
-                        .build()
-                ).collect(Collectors.toList())
-        );
+        if (list == null) return ResponseEntity.notFound().build();
+        List<AgendaDto> filtrados = list.stream()
+                .filter(a -> a.getServicio() != null && a.getServicio().getIdServicios().equals(idServicio))
+                .map(this::toDto)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(filtrados);
     }
 
-    @RequestMapping("/agenda/{id}")
-    public ResponseEntity<AgendaDto> getById(@PathVariable Integer id) {
-        Agenda a = service.getById(id);
-        if (a == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(AgendaDto.builder()
-                .idAgenda(a.getIdAgenda())
-                .fechaserv(a.getFechaserv()!=null? a.getFechaserv().toString():null)
-                .pago(a.getPago())
-                .usuarioId(a.getUsuario()!=null? a.getUsuario().getIdUsuario():null)
-                .build());
+    @GetMapping("/agenda/usuario/{idUsuario}")
+    public ResponseEntity<List<AgendaDto>> getByUsuario(@PathVariable Integer idUsuario) {
+        List<Agenda> list = service.getAll();
+        if (list == null) return ResponseEntity.notFound().build();
+        List<AgendaDto> misClases = list.stream()
+                .filter(a -> (a.getAlumno() != null && a.getAlumno().getIdUsuario().equals(idUsuario)) ||
+                        (a.getProfesor() != null && a.getProfesor().getIdUsuario().equals(idUsuario)))
+                .map(this::toDto)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(misClases);
     }
 
     @PostMapping("/agenda")
-    public ResponseEntity<AgendaDto> save(@RequestBody AgendaDto dto) {
+    public ResponseEntity<AgendaDto> crearDisponibilidad(@RequestBody AgendaDto dto) {
         Agenda a = Agenda.builder()
-                .fechaserv(dto.getFechaserv()!=null && !dto.getFechaserv().isEmpty()? LocalDate.parse(dto.getFechaserv()):null)
-                .pago(dto.getPago())
-                .usuario(dto.getUsuarioId()!=null? Usuario.builder().idUsuario(dto.getUsuarioId()).build():null)
+                .fecha(LocalDate.parse(dto.getFecha()))
+                .hora(LocalTime.parse(dto.getHora()))
+                .estado("DISPONIBLE") // Nace disponible
+                .servicio(Servicio.builder().idServicios(dto.getServicioId()).build())
+                .profesor(Usuario.builder().idUsuario(dto.getProfesorId()).build())
                 .build();
         service.save(a);
-        return ResponseEntity.ok(AgendaDto.builder()
-                .idAgenda(a.getIdAgenda())
-                .fechaserv(a.getFechaserv()!=null? a.getFechaserv().toString():null)
-                .pago(a.getPago())
-                .usuarioId(a.getUsuario()!=null? a.getUsuario().getIdUsuario():null)
-                .build());
+        return ResponseEntity.ok(toDto(a));
     }
 
-    @PutMapping("/agenda/{id}")
-    public ResponseEntity<AgendaDto> update(@PathVariable Integer id, @RequestBody AgendaDto dto) {
-        Agenda upd = service.update(id, Agenda.builder()
-                .fechaserv(dto.getFechaserv()!=null && !dto.getFechaserv().isEmpty()? LocalDate.parse(dto.getFechaserv()):null)
-                .pago(dto.getPago())
-                .usuario(dto.getUsuarioId()!=null? Usuario.builder().idUsuario(dto.getUsuarioId()).build():null)
-                .build());
-        if (upd==null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(AgendaDto.builder()
-                .idAgenda(upd.getIdAgenda())
-                .fechaserv(upd.getFechaserv()!=null? upd.getFechaserv().toString():null)
-                .pago(upd.getPago())
-                .usuarioId(upd.getUsuario()!=null? upd.getUsuario().getIdUsuario():null)
-                .build());
+    @PutMapping("/agenda/reservar/{idAgenda}")
+    public ResponseEntity<AgendaDto> reservar(@PathVariable Integer idAgenda, @RequestParam Integer idAlumno) {
+        Agenda agenda = service.getById(idAgenda);
+        if (agenda == null) return ResponseEntity.notFound().build();
+        if (!"DISPONIBLE".equals(agenda.getEstado())) {
+            return ResponseEntity.badRequest().build(); // Ya está ocupado
+        }
+        agenda.setEstado("RESERVADA");
+        agenda.setAlumno(Usuario.builder().idUsuario(idAlumno).build());
+        service.update(idAgenda, agenda);
+        return ResponseEntity.ok(toDto(agenda));
+    }
+
+    private AgendaDto toDto(Agenda a) {
+        return AgendaDto.builder()
+                .idAgenda(a.getIdAgenda())
+                .fecha(a.getFecha().toString())
+                .hora(a.getHora().toString())
+                .estado(a.getEstado())
+                .servicioId(a.getServicio() != null ? a.getServicio().getIdServicios() : null)
+                .profesorId(a.getProfesor() != null ? a.getProfesor().getIdUsuario() : null)
+                .alumnoId(a.getAlumno() != null ? a.getAlumno().getIdUsuario() : null)
+                .tituloServicio(a.getServicio() != null ? a.getServicio().getTitSer() : "")
+                .nombreAlumno(a.getAlumno() != null ? a.getAlumno().getNomUsu() + " " + a.getAlumno().getApeUsu() : "N/A")
+                .build();
     }
 
     @DeleteMapping("/agenda/{id}")

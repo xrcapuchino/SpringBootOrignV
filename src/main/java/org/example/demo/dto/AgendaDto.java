@@ -10,7 +10,16 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor @AllArgsConstructor
 public class AgendaDto {
     private Integer idAgenda;
-    private String fechaserv;
-    private Double pago;
-    private Integer usuarioId;
+    private String fecha;
+    private String hora;
+    private String estado;
+
+    // IDs para relacionar
+    private Integer servicioId;
+    private Integer profesorId;
+    private Integer alumnoId;
+
+    // Info extra útil para el frontend (evita hacer más llamadas)
+    private String tituloServicio;
+    private String nombreAlumno;
 }

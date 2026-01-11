@@ -3,6 +3,7 @@ package org.example.demo.model;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Data
 @AllArgsConstructor
@@ -17,13 +18,24 @@ public class Agenda {
     @Column(name = "idAgenda")
     private Integer idAgenda;
 
-    @Column(name = "fechaserv")
-    private LocalDate fechaserv;
+    @Column(name = "fecha", nullable = false)
+    private LocalDate fecha;
 
-    @Column(name = "pago")
-    private Double pago;
+    @Column(name = "hora", nullable = false)
+    private LocalTime hora;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "Usuario_idUsuario")
-    private Usuario usuario;
+    @Column(name = "estado", length = 20)
+    private String estado;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "Servicio_idServicios")
+    private Servicio servicio;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "Profesor_idUsuario")
+    private Usuario profesor;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "Alumno_idUsuario")
+    private Usuario alumno;
 }

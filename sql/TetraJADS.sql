@@ -12,7 +12,7 @@ CREATE SCHEMA IF NOT EXISTS `TetraJADS` DEFAULT CHARACTER SET utf8mb3 ;
 USE `TetraJADS` ;
 
 -- -----------------------------------------------------
--- 1. Tabla Roles (Debe ir PRIMERO)
+-- 1. Tabla Roles
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `TetraJADS`.`Rol` (
   `idRol` INT NOT NULL AUTO_INCREMENT,
@@ -23,7 +23,7 @@ ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb3;
 
 -- -----------------------------------------------------
--- 2. Tabla Usuario (Con relación a Roles)
+-- 2. Tabla Usuario 
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `TetraJADS`.`Usuario` (
   `idUsuario` INT NOT NULL AUTO_INCREMENT,
@@ -51,20 +51,37 @@ CREATE INDEX `fk_Usuario_Rol_idx` ON `TetraJADS`.`Usuario` (`Rol_idRol` ASC) VIS
 -- -----------------------------------------------------
 -- 3. Tabla Agenda
 -- -----------------------------------------------------
+DROP TABLE IF EXISTS `TetraJADS`.`Agenda`;
+
 CREATE TABLE IF NOT EXISTS `TetraJADS`.`Agenda` (
   `idAgenda` INT NOT NULL AUTO_INCREMENT,
-  `fechaserv` DATE NOT NULL,
-  `pago` DOUBLE NOT NULL,
-  `Usuario_idUsuario` INT NOT NULL,
+  `fecha` DATE NOT NULL,
+  `hora` TIME NOT NULL,
+  `estado` VARCHAR(20) NOT NULL DEFAULT 'DISPONIBLE', -- Valores: 'DISPONIBLE', 'RESERVADA'
+  `Servicio_idServicios` INT NOT NULL,
+  `Profesor_idUsuario` INT NOT NULL,
+  `Alumno_idUsuario` INT NULL, -- Puede ser NULL si nadie ha reservado aún
   PRIMARY KEY (`idAgenda`),
-  CONSTRAINT `fk_Agenda_Usuario1`
-    FOREIGN KEY (`Usuario_idUsuario`)
-    REFERENCES `TetraJADS`.`Usuario` (`idUsuario`))
+  CONSTRAINT `fk_Agenda_Servicio`
+    FOREIGN KEY (`Servicio_idServicios`)
+    REFERENCES `TetraJADS`.`Servicio` (`idServicios`)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+  CONSTRAINT `fk_Agenda_Profesor`
+    FOREIGN KEY (`Profesor_idUsuario`)
+    REFERENCES `TetraJADS`.`Usuario` (`idUsuario`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_Agenda_Alumno`
+    FOREIGN KEY (`Alumno_idUsuario`)
+    REFERENCES `TetraJADS`.`Usuario` (`idUsuario`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
 ENGINE = InnoDB
-AUTO_INCREMENT = 2
 DEFAULT CHARACTER SET = utf8mb3;
 
-CREATE INDEX `fk_Agenda_Usuario1_idx` ON `TetraJADS`.`Agenda` (`Usuario_idUsuario` ASC) VISIBLE;
+CREATE INDEX `fk_Agenda_Servicio_idx` ON `TetraJADS`.`Agenda` (`Servicio_idServicios` ASC) VISIBLE;
+CREATE INDEX `fk_Agenda_Profesor_idx` ON `TetraJADS`.`Agenda` (`Profesor_idUsuario` ASC) VISIBLE;
 
 -- -----------------------------------------------------
 -- 4. Tabla Curso
