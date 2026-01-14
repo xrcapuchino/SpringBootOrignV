@@ -19,4 +19,5 @@ public class HistorialDto {
     private Integer cursoId;
     private String tituloCurso;
     private String tituloServicio;
+    private String nombreAlumno;
 }

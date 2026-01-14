@@ -40,7 +40,7 @@ public class HistorialControler {
         return ResponseEntity.ok(toDto(entidad));
     }
 
-    // 3. OBTENER POR CURSO
+    // 3. OBTENER POR CURSO (Esto lo usa VerAlumnos)
     @GetMapping("/historial/curso/{idCurso}")
     public ResponseEntity<List<HistorialDto>> getByCurso(@PathVariable Integer idCurso) {
         List<Historial> lista = historialService.getAll();
@@ -69,7 +69,7 @@ public class HistorialControler {
     // 5. GUARDAR (COMPRAR)
     @PostMapping("/historial")
     public ResponseEntity<HistorialDto> save(@RequestBody HistorialDto dto) {
-        // Resolver ID de usuario (por si usas uno u otro nombre)
+        // Resolver ID de usuario
         Integer idUser = dto.getUsuarioId();
         if (idUser == null) {
             idUser = dto.getUsuario_idUsuario();
@@ -79,8 +79,6 @@ public class HistorialControler {
             return ResponseEntity.badRequest().build();
         }
 
-        // Construir la Entidad usando los IDs del DTO
-        // Nota: Asumimos que tus modelos tienen @Builder, @NoArgsConstructor y @AllArgsConstructor
         Historial entidad = Historial.builder()
                 .fechapago(dto.getFechapago() != null ? LocalDate.parse(dto.getFechapago()) : LocalDate.now())
                 .pago(dto.getPago())
@@ -96,20 +94,28 @@ public class HistorialControler {
                 .body(toDto(saved));
     }
 
-    // --- CONVERTIDOR ENTIDAD -> DTO ---
+    // --- CONVERTIDOR ENTIDAD -> DTO (MODIFICADO) ---
     private HistorialDto toDto(Historial h) {
+        // Obtenemos el nombre real del alumno
+        String nombreAlumno = "Usuario Desconocido";
+        if (h.getUsuario() != null) {
+            nombreAlumno = h.getUsuario().getNomUsu() + " " + h.getUsuario().getApeUsu();
+        }
+
         return HistorialDto.builder()
                 .idHistorial(h.getIdHistorial())
                 .fechapago(h.getFechapago() != null ? h.getFechapago().toString() : null)
                 .pago(h.getPago())
-                // Mapeo de IDs planos
+                // IDs
                 .usuarioId(h.getUsuario() != null ? h.getUsuario().getIdUsuario() : null)
                 .usuario_idUsuario(h.getUsuario() != null ? h.getUsuario().getIdUsuario() : null)
                 .cursoId(h.getCurso() != null ? h.getCurso().getIdCurso() : null)
                 .servicioId(h.getServicio() != null ? h.getServicio().getIdServicios() : null)
-                // Extras para mostrar nombres
+                // Extras
                 .tituloCurso(h.getCurso() != null ? h.getCurso().getTitCur() : null)
                 .tituloServicio(h.getServicio() != null ? h.getServicio().getTitSer() : null)
+                // NUEVO: Nombre del Alumno
+                .nombreAlumno(nombreAlumno)
                 .build();
     }
 }
