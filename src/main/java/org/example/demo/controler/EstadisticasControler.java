@@ -18,6 +18,7 @@ public class EstadisticasControler {
 
     @GetMapping("/{usuarioId}")
     public EstadisticasDto obtenerEstadisticas(@PathVariable Integer usuarioId) {
+        // Usamos la consulta personalizada que definiremos en el repositorio
         List<Historial> ventas = historialRepo.findVentasByVendedor(usuarioId);
 
         double ganancias = 0.0;

@@ -21,6 +21,23 @@ public class AgendaControler {
 
     private final AgendaService service;
 
+    // --- NUEVO MÉTODO: TRAER TODO PARA POSTMAN ---
+    @GetMapping("/agenda")
+    public ResponseEntity<List<AgendaDto>> listarTodo() {
+        List<Agenda> list = service.getAll();
+
+        if (list == null || list.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        List<AgendaDto> dtos = list.stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(dtos);
+    }
+    // ---------------------------------------------
+
     @GetMapping("/agenda/servicio/{idServicio}")
     public ResponseEntity<List<AgendaDto>> getByServicio(@PathVariable Integer idServicio) {
         List<Agenda> list = service.getAll();

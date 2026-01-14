@@ -41,15 +41,19 @@ public class ServicioServiceImpl implements ServicioService
     @Override
     public Servicio update(Integer id, Servicio servicio)
     {
-        Servicio aux = servicioRepository.getById(id);
-        aux.setTitSer(servicio.getTitSer());
-        aux.setDescripcion(servicio.getDescripcion());
-        aux.setPrecioSer(servicio.getPrecioSer());
-        aux.setReqSer(servicio.getReqSer());
-        aux.setFechaSer(servicio.getFechaSer());
-        aux.setHora(servicio.getHora());
-        aux.setUsuario(servicio.getUsuario());
-        servicioRepository.save(aux);
-        return aux;
+        Servicio aux = servicioRepository.findById(id).orElse(null);
+        if (aux != null) {
+            aux.setTitSer(servicio.getTitSer());
+            aux.setDescripcion(servicio.getDescripcion());
+            aux.setPrecioSer(servicio.getPrecioSer());
+            aux.setReqSer(servicio.getReqSer());
+            aux.setFechaSer(servicio.getFechaSer());
+            aux.setHora(servicio.getHora());
+            if (servicio.getUsuario() != null) {
+                aux.setUsuario(servicio.getUsuario());
+            }
+            return servicioRepository.save(aux);
+        }
+        return null;
     }
 }

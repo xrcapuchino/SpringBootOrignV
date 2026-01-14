@@ -1,11 +1,15 @@
 package org.example.demo.dto;
 
 import lombok.*;
+
 @Data
 @Builder
-@NoArgsConstructor @AllArgsConstructor
+@NoArgsConstructor
+@AllArgsConstructor
 public class UsuarioDto {
-    private Integer id;
+    // CAMBIO: De 'id' a 'idUsuario' para que coincida con el Controller
+    private Integer idUsuario;
+
     private String user;
     private String nombre;
     private String apellido;

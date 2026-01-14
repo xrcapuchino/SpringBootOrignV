@@ -1,12 +1,19 @@
 package org.example.demo.model;
 
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.time.LocalDate;
 
+@Data
+@Builder // <--- ¡ESTA ES LA CLAVE! Habilita .builder()
+@NoArgsConstructor // Necesario para JPA (Base de datos)
+@AllArgsConstructor // Necesario para que @Builder funcione
 @Entity
 @Table(name = "Historial")
-@Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class Historial {
 
     @Id
@@ -19,15 +26,16 @@ public class Historial {
     @Column(name = "pago")
     private Double pago;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    // Relaciones
+    @ManyToOne
     @JoinColumn(name = "Usuario_idUsuario")
     private Usuario usuario;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "Servicio_idServicios")
     private Servicio servicio;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne
     @JoinColumn(name = "Curso_idCurso")
     private Curso curso;
 }

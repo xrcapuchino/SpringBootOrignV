@@ -1,11 +1,18 @@
 package org.example.demo.model;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
-import java.util.Date;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
 
 @Data
 @Entity
+@Builder // <--- ESTO FALTABA para que funcione .builder()
+@NoArgsConstructor // Necesario para JPA
+@AllArgsConstructor // Necesario para Builder
 @Table(name = "Mensaje")
 public class Mensaje {
     @Id
@@ -14,8 +21,9 @@ public class Mensaje {
 
     private String contenido;
 
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date fecha;
+    // Cambiamos a LocalDateTime y "fechaEnvio" para coincidir con el Controller
+    @Column(name = "fecha_envio")
+    private LocalDateTime fechaEnvio;
 
     @ManyToOne
     @JoinColumn(name = "remitente_id")

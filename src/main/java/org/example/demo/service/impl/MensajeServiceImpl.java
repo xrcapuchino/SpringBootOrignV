@@ -5,18 +5,22 @@ import org.example.demo.model.Mensaje;
 import org.example.demo.repository.MensajeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.Date;
+
+import java.time.LocalDateTime; // <--- USAR ESTE IMPORT
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class MensajeServiceImpl { // Puedes implementar una interfaz si la tienes
+public class MensajeServiceImpl {
 
     private final MensajeRepository repo;
 
     public Mensaje enviar(Mensaje m) {
-        m.setFecha(new Date()); // Asignar fecha actual al enviar
+        // CORRECCIÓN: Usamos setFechaEnvio y LocalDateTime
+        if (m.getFechaEnvio() == null) {
+            m.setFechaEnvio(LocalDateTime.now());
+        }
         return repo.save(m);
     }
 
@@ -27,8 +31,6 @@ public class MensajeServiceImpl { // Puedes implementar una interfaz si la tiene
 
     @Transactional(readOnly = true)
     public List<Mensaje> obtenerBandeja(Integer miId) {
-        // Lógica simple: devuelve todos los mensajes donde participo
-        // (En el frontend filtraremos para mostrar solo el último por usuario)
         return repo.findRecentChats(miId);
     }
 }

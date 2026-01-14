@@ -99,6 +99,7 @@ public class ServicioControler
                 .hora(servicioDto.getHora() != null && !servicioDto.getHora().isEmpty() ? LocalTime.parse(servicioDto.getHora()) : null)
                 .usuario(Usuario.builder().idUsuario(servicioDto.getUsuarioId()).build())
                 .build();
+        s.setIdServicios(id);
         servicioService.update(id, s);
         return ResponseEntity.ok(ServicioDto.builder()
                 .servicioId(s.getIdServicios())

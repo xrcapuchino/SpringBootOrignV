@@ -97,7 +97,7 @@ public class UsuarioControler {
             nombreRol = u.getRol().getNombre();
         }
         return UsuarioDto.builder()
-                .id(u.getIdUsuario())
+                .idUsuario(u.getIdUsuario())
                 .user(u.getUsuUsu())
                 .nombre(u.getNomUsu())
                 .apellido(u.getApeUsu())

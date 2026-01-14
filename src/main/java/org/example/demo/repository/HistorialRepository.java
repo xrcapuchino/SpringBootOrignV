@@ -8,8 +8,10 @@ import java.util.List;
 
 public interface HistorialRepository extends JpaRepository<Historial, Integer> {
 
+    // Para ver mis compras (Alumno)
     List<Historial> findByUsuario_IdUsuario(Integer usuarioId);
 
+    // Para ver mis ventas (Profesor) - NECESARIO PARA ESTADÍSTICAS
     @Query("SELECT h FROM Historial h " +
             "LEFT JOIN h.curso c " +
             "LEFT JOIN h.servicio s " +

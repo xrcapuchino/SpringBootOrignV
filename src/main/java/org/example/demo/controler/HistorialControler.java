@@ -22,75 +22,66 @@ public class HistorialControler {
 
     private final HistorialService historialService;
 
-    // 1. LISTAR TODOS (Corregido: convierte entidad a DTO)
+    // 1. LISTAR TODOS
     @GetMapping("/historial")
     public ResponseEntity<List<HistorialDto>> list() {
-        List<Historial> entities = historialService.getAll(); // Obtenemos Entidades
-
+        List<Historial> entities = historialService.getAll();
         List<HistorialDto> dtos = entities.stream()
-                .map(this::toDto) // Convertimos a DTOs
+                .map(this::toDto)
                 .collect(Collectors.toList());
-
         return ResponseEntity.ok(dtos);
     }
 
-    // 2. OBTENER POR ID (Corregido)
+    // 2. OBTENER POR ID
     @GetMapping("/historial/{id}")
     public ResponseEntity<HistorialDto> getById(@PathVariable Integer id) {
-        Historial entidad = historialService.getById(id); // Obtenemos Entidad
-
+        Historial entidad = historialService.getById(id);
         if (entidad == null) return ResponseEntity.notFound().build();
-
-        return ResponseEntity.ok(toDto(entidad)); // Convertimos a DTO
+        return ResponseEntity.ok(toDto(entidad));
     }
 
     // 3. OBTENER POR CURSO
     @GetMapping("/historial/curso/{idCurso}")
     public ResponseEntity<List<HistorialDto>> getByCurso(@PathVariable Integer idCurso) {
         List<Historial> lista = historialService.getAll();
-
         if (lista == null) return ResponseEntity.notFound().build();
 
         List<HistorialDto> filtrados = lista.stream()
                 .filter(h -> h.getCurso() != null && h.getCurso().getIdCurso().equals(idCurso))
                 .map(this::toDto)
                 .collect(Collectors.toList());
-
         return ResponseEntity.ok(filtrados);
     }
 
-    // 4. OBTENER POR USUARIO (Corregido: Usa el método nuevo de la interfaz)
+    // 4. OBTENER POR USUARIO
     @GetMapping("/historial/usuario/{usuarioId}")
     public ResponseEntity<List<HistorialDto>> getByUsuario(@PathVariable Integer usuarioId) {
-        // Llamamos al método que definimos en la Interfaz
         List<Historial> lista = historialService.getByUsuario(usuarioId);
-
         if (lista == null || lista.isEmpty()) {
-            // Opcional: devolver lista vacía en vez de 404 si el usuario existe pero no ha comprado nada
-            // return ResponseEntity.ok(List.of());
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.ok(List.of());
         }
-
         List<HistorialDto> dtos = lista.stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
-
         return ResponseEntity.ok(dtos);
     }
 
     // 5. GUARDAR (COMPRAR)
     @PostMapping("/historial")
     public ResponseEntity<HistorialDto> save(@RequestBody HistorialDto dto) {
-        // Validación básica
-        if (dto.getUsuario_idUsuario() == null && dto.getUsuarioId() == null) {
-            return ResponseEntity.badRequest().body(null);
+        // Resolver ID de usuario (por si usas uno u otro nombre)
+        Integer idUser = dto.getUsuarioId();
+        if (idUser == null) {
+            idUser = dto.getUsuario_idUsuario();
         }
 
-        // Soporte para ambos nombres de variable por si acaso (usuarioId o Usuario_idUsuario)
-        Integer idUser = dto.getUsuarioId() != null ? dto.getUsuarioId() : dto.getUsuario_idUsuario();
+        if (idUser == null) {
+            return ResponseEntity.badRequest().build();
+        }
 
+        // Construir la Entidad usando los IDs del DTO
+        // Nota: Asumimos que tus modelos tienen @Builder, @NoArgsConstructor y @AllArgsConstructor
         Historial entidad = Historial.builder()
-                // Parseo seguro de fecha
                 .fechapago(dto.getFechapago() != null ? LocalDate.parse(dto.getFechapago()) : LocalDate.now())
                 .pago(dto.getPago())
                 .usuario(Usuario.builder().idUsuario(idUser).build())
@@ -105,18 +96,18 @@ public class HistorialControler {
                 .body(toDto(saved));
     }
 
-    // --- CONVERTIDOR ---
+    // --- CONVERTIDOR ENTIDAD -> DTO ---
     private HistorialDto toDto(Historial h) {
         return HistorialDto.builder()
                 .idHistorial(h.getIdHistorial())
                 .fechapago(h.getFechapago() != null ? h.getFechapago().toString() : null)
                 .pago(h.getPago())
+                // Mapeo de IDs planos
+                .usuarioId(h.getUsuario() != null ? h.getUsuario().getIdUsuario() : null)
                 .usuario_idUsuario(h.getUsuario() != null ? h.getUsuario().getIdUsuario() : null)
-                .usuarioId(h.getUsuario() != null ? h.getUsuario().getIdUsuario() : null) // Llenamos ambos por compatibilidad
-                .servicioId(h.getServicio() != null ? h.getServicio().getIdServicios() : null)
                 .cursoId(h.getCurso() != null ? h.getCurso().getIdCurso() : null)
-
-                // ¡IMPORTANTE! Enviamos los Títulos para que Android los muestre en la lista
+                .servicioId(h.getServicio() != null ? h.getServicio().getIdServicios() : null)
+                // Extras para mostrar nombres
                 .tituloCurso(h.getCurso() != null ? h.getCurso().getTitCur() : null)
                 .tituloServicio(h.getServicio() != null ? h.getServicio().getTitSer() : null)
                 .build();
