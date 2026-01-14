@@ -1,6 +1,6 @@
 package org.example.demo.service.impl;
+
 import lombok.RequiredArgsConstructor;
-import org.example.demo.dto.HistorialDto;
 import org.example.demo.model.Historial;
 import org.example.demo.repository.HistorialRepository;
 import org.example.demo.service.HistorialService;
@@ -18,20 +18,25 @@ public class HistorialServiceImpl implements HistorialService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<HistorialDto> getAllDto() {
-        return repo.findAll().stream().map(this::toDto).toList();
+    public List<Historial> getAll() { // Cambiado de getAllDto a getAll
+        return repo.findAll(); // Devolvemos la entidad pura
     }
 
     @Override
     @Transactional(readOnly = true)
-    public HistorialDto getDtoById(Integer id) {
-        return repo.findById(id).map(this::toDto).orElse(null);
+    public Historial getById(Integer id) { // Devolvemos Historial
+        return repo.findById(id).orElse(null);
     }
 
+    // Este método lo agregamos nuevo porque lo pide la interfaz para filtrar
     @Override
     @Transactional(readOnly = true)
-    public List<HistorialDto> getAllDtoByUsuario(Integer usuarioId) {
-        return repo.findByUsuario_IdUsuario(usuarioId).stream().map(this::toDto).toList();
+    public List<Historial> getByUsuario(Integer usuarioId) {
+        // Asegúrate de tener este método en tu HistorialRepository o usa un filtro stream aquí
+        return repo.findAll().stream()
+                .filter(h -> h.getUsuario() != null && h.getUsuario().getIdUsuario().equals(usuarioId))
+                .toList();
+        // O si tienes el método en repo: return repo.findByUsuario_IdUsuario(usuarioId);
     }
 
     @Override
@@ -39,15 +44,17 @@ public class HistorialServiceImpl implements HistorialService {
         return repo.save(historial);
     }
 
-    private HistorialDto toDto(Historial h) {
-        return HistorialDto.builder()
-                .idHistorial(h.getIdHistorial())
-                .fechapago(h.getFechapago() != null ? h.getFechapago().toString() : null)
-                .pago(h.getPago())
-                .usuario_idUsuario(h.getUsuario() != null ? h.getUsuario().getIdUsuario() : null)
-                // Checamos si los objetos no son nulos antes de pedir sus IDs
-                .servicioId(h.getServicio() != null ? h.getServicio().getIdServicios() : null)
-                .cursoId(h.getCurso() != null ? h.getCurso().getIdCurso() : null)
-                .build();
+    @Override
+    public Historial update(Integer id, Historial historial) {
+        if (repo.existsById(id)) {
+            historial.setIdHistorial(id);
+            return repo.save(historial);
+        }
+        return null;
+    }
+
+    @Override
+    public void delete(Integer id) {
+        repo.deleteById(id);
     }
 }

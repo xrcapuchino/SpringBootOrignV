@@ -9,10 +9,14 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor @AllArgsConstructor
 public class HistorialDto {
+
     private Integer idHistorial;
     private String fechapago;
     private Double pago;
     private Integer usuario_idUsuario;
+    private Integer usuarioId;
     private Integer servicioId;
     private Integer cursoId;
+    private String tituloCurso;
+    private String tituloServicio;
 }
