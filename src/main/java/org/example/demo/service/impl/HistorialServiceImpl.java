@@ -18,25 +18,21 @@ public class HistorialServiceImpl implements HistorialService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Historial> getAll() { // Cambiado de getAllDto a getAll
-        return repo.findAll(); // Devolvemos la entidad pura
+    public List<Historial> getAll() {
+        return repo.findAll();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Historial getById(Integer id) { // Devolvemos Historial
+    public Historial getById(Integer id) {
         return repo.findById(id).orElse(null);
     }
 
-    // Este método lo agregamos nuevo porque lo pide la interfaz para filtrar
+    // CAMBIO: Usamos el método nativo del repositorio en lugar de filtrar en memoria
     @Override
     @Transactional(readOnly = true)
     public List<Historial> getByUsuario(Integer usuarioId) {
-        // Asegúrate de tener este método en tu HistorialRepository o usa un filtro stream aquí
-        return repo.findAll().stream()
-                .filter(h -> h.getUsuario() != null && h.getUsuario().getIdUsuario().equals(usuarioId))
-                .toList();
-        // O si tienes el método en repo: return repo.findByUsuario_IdUsuario(usuarioId);
+        return repo.findByUsuario_IdUsuario(usuarioId);
     }
 
     @Override

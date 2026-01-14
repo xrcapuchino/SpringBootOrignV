@@ -240,6 +240,25 @@ CREATE TABLE IF NOT EXISTS `TetraJADS`.`Bitacora` (
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8mb3;
 
+USE `TetraJADS`;
+
+CREATE TABLE IF NOT EXISTS `TetraJADS`.`Mensaje` (
+  `idMensaje` INT NOT NULL AUTO_INCREMENT,
+  `contenido` TEXT NOT NULL,
+  `fecha` DATETIME NOT NULL,
+  `remitente_id` INT NOT NULL,
+  `destinatario_id` INT NOT NULL,
+  PRIMARY KEY (`idMensaje`),
+  CONSTRAINT `fk_Mensaje_Remitente`
+    FOREIGN KEY (`remitente_id`)
+    REFERENCES `TetraJADS`.`Usuario` (`idUsuario`)
+    ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `fk_Mensaje_Destinatario`
+    FOREIGN KEY (`destinatario_id`)
+    REFERENCES `TetraJADS`.`Usuario` (`idUsuario`)
+    ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE = InnoDB DEFAULT CHARACTER SET = utf8mb3;
+
 -- -----------------------------------------------------
 -- DATOS: Insertar Roles Básicos
 -- -----------------------------------------------------
